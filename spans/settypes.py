@@ -328,8 +328,9 @@ class RangeSet(PartialOrderingMixin, metaclass=MetaRangeSet):
             msg = "Unsupported item type provided '{}'"
             raise ValueError(msg.format(item.__class__.__name__))
 
-        # All range sets contain the empty range
-        if not item:
+        # All range sets contain the empty range. Check that the item is a range
+        # since scalars such as 0 are falsy too
+        if self.is_valid_range(item) and not item:
             return True
 
         return any(r.contains(item) for r in self._list)
