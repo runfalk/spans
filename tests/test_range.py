@@ -464,6 +464,8 @@ def test_contains(a, b):
         (floatrange(1.0, 5.0), 5.0),
         (floatrange(1.0, lower_inc=False), 1.0),
         (floatrange(upper=5.0), 5.0),
+        (floatrange.empty(), 1.0),
+        (intrange.empty(), 0),
     ],
 )
 def test_not_contains(a, b):
