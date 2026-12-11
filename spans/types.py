@@ -414,6 +414,10 @@ class Range(PartialOrderingMixin, PicklableSlotMixin):
                 and other._upper_bound <= self._upper_bound
             )
         elif self.is_valid_scalar(other):
+            # An empty range contains nothing and has no bounds to compare with
+            if not self:
+                return False
+
             # If the lower bounary is not unbound we can safely perform the
             # comparison. Otherwise we'll try to compare a scalar to None, which
             # is bad
