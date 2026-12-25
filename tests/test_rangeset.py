@@ -82,6 +82,11 @@ def test_contains_empty(rset):
     assert rset.contains(intrange.empty())
 
 
+@pytest.mark.parametrize("rset", [intrangeset([]), intrangeset([intrange(5, 9)])])
+def test_not_contains_scalar_zero(rset):
+    assert 0 not in rset
+
+
 def test_contains_type_check():
     with pytest.raises(ValueError):
         intrangeset([]).contains(1.0)
