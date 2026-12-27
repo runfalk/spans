@@ -301,3 +301,14 @@ def test_bug14_pickle_not_working_for_rangesets():
         b"\x0eRq\x0fsbab."
     )
     assert pickle.loads(old_data) == floatrangeset([floatrange(1.0)])
+
+
+def test_operators_do_not_hide_comparison_type_errors():
+    from datetime import datetime, timezone
+    from spans import datetimerange, datetimerangeset
+    naive = datetimerangeset([datetimerange(datetime(2016, 1, 1), datetime(2018, 1, 1))])
+    aware = datetimerangeset([datetimerange(
+        datetime(2017, 1, 1, tzinfo=timezone.utc), datetime(2019, 1, 1, tzinfo=timezone.utc))])
+    for op in (lambda a, b: a & b, lambda a, b: a | b, lambda a, b: a - b):
+        with pytest.raises(TypeError, match="offset-naive"):
+            op(naive, aware)

@@ -555,22 +555,19 @@ class RangeSet(PartialOrderingMixin, metaclass=MetaRangeSet):
         return output
 
     def __or__(self, other):
-        try:
-            return self.union(other)
-        except TypeError:
+        if not self.is_valid_rangeset(other):
             return NotImplemented
+        return self.union(other)
 
     def __and__(self, other):
-        try:
-            return self.intersection(other)
-        except TypeError:
+        if not self.is_valid_rangeset(other):
             return NotImplemented
+        return self.intersection(other)
 
     def __sub__(self, other):
-        try:
-            return self.difference(other)
-        except TypeError:
+        if not self.is_valid_rangeset(other):
             return NotImplemented
+        return self.difference(other)
 
     # ``in`` operator support
     __contains__ = contains
