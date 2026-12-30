@@ -82,6 +82,11 @@ def test_contains_empty(rset):
     assert rset.contains(intrange.empty())
 
 
+@pytest.mark.parametrize("rset", [intrangeset([]), intrangeset([intrange(5, 9)])])
+def test_not_contains_scalar_zero(rset):
+    assert 0 not in rset
+
+
 def test_contains_type_check():
     with pytest.raises(ValueError):
         intrangeset([]).contains(1.0)
@@ -296,3 +301,14 @@ def test_bug14_pickle_not_working_for_rangesets():
         b"\x0eRq\x0fsbab."
     )
     assert pickle.loads(old_data) == floatrangeset([floatrange(1.0)])
+
+
+def test_operators_do_not_hide_comparison_type_errors():
+    from datetime import datetime, timezone
+    from spans import datetimerange, datetimerangeset
+    naive = datetimerangeset([datetimerange(datetime(2016, 1, 1), datetime(2018, 1, 1))])
+    aware = datetimerangeset([datetimerange(
+        datetime(2017, 1, 1, tzinfo=timezone.utc), datetime(2019, 1, 1, tzinfo=timezone.utc))])
+    for op in (lambda a, b: a & b, lambda a, b: a | b, lambda a, b: a - b):
+        with pytest.raises(TypeError, match="offset-naive"):
+            op(naive, aware)
